@@ -1,0 +1,93 @@
+name: QA Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:        # "Run workflow" button in the Actions tab
+  schedule:
+    - cron: "30 3 * * 1"    # every Monday 09:00 IST - catches drift in live sites/models
+
+jobs:
+  offline-tests:
+    name: SQL + RAG/LLM tests (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: pytest sql_tests llm_tests -m "not deepeval" --junitxml=reports/offline.xml --html=reports/offline.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: offline-report, path: reports/ }
+
+  api-tests:
+    name: REST API tests (pytest + Newman)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: pytest api_tests --html=reports/api.html --self-contained-html
+      - name: Postman collection via Newman
+        run: |
+          npm install -g newman
+          newman run api_tests/postman/jsonplaceholder.postman_collection.json \
+            -e api_tests/postman/dev.postman_environment.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-report, path: reports/ }
+
+  ui-tests:
+    name: UI tests (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: pytest ui_tests --browser chromium --tracing retain-on-failure --screenshot only-on-failure --html=reports/ui.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-report
+          path: |
+            reports/
+            test-results/
+
+  promptfoo-eval:
+    name: Promptfoo LLM eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Run eval (fails the build if any assertion fails)
+        working-directory: promptfoo
+        env:
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+        run: npx -y promptfoo@latest eval --no-cache -o results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: promptfoo-results, path: promptfoo/results.json }
+
+  deepeval:
+    name: DeepEval LLM-as-judge (only when an API key secret exists)
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - if: env.OPENAI_API_KEY != ''
+        run: pip install -r requirements.txt -r requirements-llm.txt
+      - if: env.OPENAI_API_KEY != ''
+        run: pytest llm_tests/test_deepeval_metrics.py -v
+      - if: env.OPENAI_API_KEY == ''
+        run: echo "OPENAI_API_KEY secret not set - skipping LLM-as-judge tests."

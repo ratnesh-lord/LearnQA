@@ -1,0 +1,16 @@
+[
+  {"id": "RET-01", "question": "How many days do I have to return a phone?", "expected_source": "returns_policy.md", "must_contain": ["15 days"]},
+  {"id": "RET-02", "question": "Can I return a gift card?", "expected_source": "returns_policy.md", "must_contain": ["cannot be returned"]},
+  {"id": "RET-03", "question": "How long do refunds take?", "expected_source": "returns_policy.md", "must_contain": ["5 to 7 business days"]},
+  {"id": "SHP-01", "question": "Is shipping free?", "expected_source": "shipping_policy.md", "must_contain": ["499"]},
+  {"id": "SHP-02", "question": "How much does express shipping cost?", "expected_source": "shipping_policy.md", "must_contain": ["99 rupees"]},
+  {"id": "SHP-03", "question": "Do you ship to Dubai?", "expected_source": "shipping_policy.md", "must_contain": ["only within India"]},
+  {"id": "SHP-04", "question": "How do I track my order?", "expected_source": "shipping_policy.md", "must_contain": ["tracking ID"]},
+  {"id": "ACC-01", "question": "How do I reset my password?", "expected_source": "account_help.md", "must_contain": ["Forgot Password"]},
+  {"id": "ACC-02", "question": "How do I delete my account?", "expected_source": "account_help.md", "must_contain": ["14 days"]},
+  {"id": "ACC-03", "question": "How do I turn on two-factor authentication?", "expected_source": "account_help.md", "must_contain": ["Settings, Security"]},
+  {"id": "LOY-01", "question": "How much is ShopEase Plus?", "expected_source": "loyalty_program.md", "must_contain": ["999 rupees"]},
+  {"id": "LOY-02", "question": "When do reward points expire?", "expected_source": "loyalty_program.md", "must_contain": ["12 months"]},
+  {"id": "LOY-03", "question": "How many reward points do I earn?", "expected_source": "loyalty_program.md", "must_contain": ["2 reward points"]},
+  {"id": "WAR-01", "question": "Who handles warranty claims?", "expected_source": "seller_notes.md", "must_contain": ["brand service centre"]}
+]

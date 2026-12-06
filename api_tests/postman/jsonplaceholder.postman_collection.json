@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "JSONPlaceholder - QA Portfolio",
+    "description": "CRUD checks for the posts resource. Import into Postman, or run in CI with: newman run api_tests/postman/jsonplaceholder.postman_collection.json -e api_tests/postman/dev.postman_environment.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get all posts",
+      "request": { "method": "GET", "url": "{{baseUrl}}/posts" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns 100 posts', () => pm.expect(pm.response.json()).to.have.lengthOf(100));",
+              "pm.test('Responds under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create post",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"QA portfolio\",\n  \"body\": \"Created from Postman\",\n  \"userId\": 7\n}" },
+        "url": "{{baseUrl}}/posts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Echoes title', () => pm.expect(body.title).to.eql('QA portfolio'));",
+              "pm.collectionVariables.set('createdId', body.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get single post",
+      "request": { "method": "GET", "url": "{{baseUrl}}/posts/1" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const schema = {type: 'object', required: ['userId','id','title','body'], properties: {id: {type: 'integer'}, title: {type: 'string'}}};",
+              "pm.test('Matches schema', () => pm.response.to.have.jsonSchema(schema));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing post returns 404",
+      "request": { "method": "GET", "url": "{{baseUrl}}/posts/99999" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status is 404', () => pm.response.to.have.status(404));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete post",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/posts/1" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [{ "key": "createdId", "value": "" }]
+}

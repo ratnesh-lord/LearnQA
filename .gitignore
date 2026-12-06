@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/
+.env
+reports/
+test-results/
+promptfoo/output*
+.deepeval/
+node_modules/

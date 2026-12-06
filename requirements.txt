@@ -1,0 +1,8 @@
+pytest>=8.0
+pytest-playwright>=0.5
+playwright>=1.45
+requests>=2.31
+jsonschema>=4.21
+pytest-html>=4.1
+# Optional - only needed for the LLM-as-judge tests (llm_tests/test_deepeval_metrics.py)
+# and the real-LLM mode of the bot. Install with: pip install -r requirements-llm.txt
